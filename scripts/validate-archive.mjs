@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const prime = 'https://prime-math-bitslabai.vercel.app';
+// 实时校验固定走正式域名。练习记录中的历史来源保留在已审阅的 manifest 中。
+const prime = 'https://prime.x-pay-arc.com';
 const problemPattern = /^(?:JSP|LOCAL)-\d{6}$/u;
 const artifactPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
