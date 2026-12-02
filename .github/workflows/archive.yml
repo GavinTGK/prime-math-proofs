@@ -1,0 +1,30 @@
+# 仅比对公开归档数据。来自 PR 的证明以字节形式读取，不执行其 Lean 命令。
+name: Proof archive
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: Archive validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare files with Prime’s verification records
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git show "$BASE_SHA:scripts/validate-archive.mjs" > "$RUNNER_TEMP/validate-archive.mjs"
+            git show "$BASE_SHA:records/practice-root.json" > "$RUNNER_TEMP/prime-practice-root.json"
+            PRIME_PRACTICE_ROOT="$RUNNER_TEMP/prime-practice-root.json" node "$RUNNER_TEMP/validate-archive.mjs"
+          else
+            node scripts/validate-archive.mjs
+          fi

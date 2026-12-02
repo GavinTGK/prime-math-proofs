@@ -1,0 +1,26 @@
+name: Discuss sponsorship
+description: Describe the math or Lean work you would like to support publicly.
+title: "Sponsorship inquiry"
+body:
+  - type: input
+    id: scope
+    attributes:
+      label: Work you want to support
+      description: Name a problem, a group of problems, or an area of math or formalization.
+      placeholder: Lean formalization of a known result
+    validations:
+      required: true
+  - type: input
+    id: support
+    attributes:
+      label: Amount or type of support
+      description: You can share an indicative budget and currency or describe another form of support.
+      placeholder: 1,000 USD, or three hours of Lean review time
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would count as a good result?
+      description: Share only details you want to make public.
+      placeholder: A reviewed Lean proof linked from the project page

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "problemId": "LOCAL-000001",
+  "artifactId": "2b8661a6-1908-4bce-bc06-cf93a14d097e",
+  "problemRevision": "dfbc107dfae180794a7b1a3c2e774f755929f79c",
+  "statement": "∀ n : Nat, 0 + n = n",
+  "dependencies": [
+    "2b051eab-1c0d-475c-b129-00e25b049947",
+    "575a6590-0375-412c-856b-8981387647da"
+  ],
+  "evidenceDigest": "92235c8c1e3e50cb0dbae1f85d177420c7278cdd874c15470bb77498c91df0c3",
+  "verification": {
+    "profile": "lean-core-term-v1",
+    "leanVersion": "4.19.0",
+    "at": "2026-12-02T04:18:29.112Z"
+  },
+  "source": {
+    "url": "https://prime-math-bitslabai.vercel.app/api/public/artifacts/2b8661a6-1908-4bce-bc06-cf93a14d097e/source",
+    "sha256": "5e7e85d59789fc383dba6ddc7d7ef81f6d747d624fa373463494738a2057da92"
+  },
+  "projectUrl": "https://prime-math-bitslabai.vercel.app/?problem=LOCAL-000001#proof-2b8661a6-1908-4bce-bc06-cf93a14d097e"
+}
