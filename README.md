@@ -1,6 +1,6 @@
 # Prime Math proof archive
 
-This repository keeps a copy of Lean proofs adopted on [Prime](https://prime-math-bitslabai.vercel.app/) and a record of their GitHub reviews.
+This repository keeps a copy of Lean proofs adopted on [Prime](https://prime.x-pay-arc.com/) and a record of their GitHub reviews.
 
 | Practice problem | Prime verification | GitHub review |
 | --- | --- | --- |
