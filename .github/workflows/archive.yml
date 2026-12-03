@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # 模型或作者字段修正后，重新读取 PR 正文并核验。
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 permissions:
   contents: read
