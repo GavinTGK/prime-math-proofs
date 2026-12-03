@@ -1,10 +1,11 @@
 // 按已采纳的证明记录验证归档。练习题使用主分支留存的验证记录，其他证明读取 Prime 的固定 HTTPS 来源。
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const prime = 'https://prime-math-bitslabai.vercel.app';
+const prime = 'https://prime.x-pay-arc.com';
 const problemPattern = /^(?:JSP|LOCAL)-\d{6}$/u;
 const artifactPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -41,7 +42,19 @@ async function projectFor(id) {
   return projects.get(id);
 }
 
-async function checkArtifact(problem, artifactId, directory, reviewedPractice) {
+// 每个 PR 只需列出本次新增或改动成果的作者和模型。提交历史里的其他归档保持原记录。
+async function changedPullRequest() {
+  const { BASE_SHA, GITHUB_EVENT_PATH } = process.env;
+  if (!BASE_SHA || !GITHUB_EVENT_PATH) return null;
+  assert.match(BASE_SHA, /^[a-f0-9]{40}$/u, 'Invalid pull request base');
+  const event = JSON.parse(await file(GITHUB_EVENT_PATH, 2_097_152));
+  if (!event.pull_request) return null;
+  const changed = execFileSync('git', ['diff', '--name-only', '-z', BASE_SHA, 'HEAD', '--', 'proofs/'],
+    { encoding: 'utf8', maxBuffer: 1_048_576 });
+  return { paths: new Set(changed.split('\0')), lines: new Set((event.pull_request.body ?? '').split(/\r?\n/u).map(line => line.trim())) };
+}
+
+async function checkArtifact(problem, artifactId, directory, reviewedPractice, pullRequest) {
   const manifestPath = join(directory, 'manifest.json');
   const manifest = JSON.parse(await file(manifestPath, 65_536));
   const source = await file(join(directory, 'Proof.lean'), 1_048_576);
@@ -56,10 +69,25 @@ async function checkArtifact(problem, artifactId, directory, reviewedPractice) {
     'Archive only a public proof with a passing Lean check: ' + artifactId);
   const sourcePath = '/api/public/artifacts/' + artifactId + '/source';
   const current = await download(sourcePath, 1_048_576);
+  assert.equal(sha256(source), sha256(current), 'Lean source differs from Prime: ' + artifactId);
+  if (artifact.model) {
+    const trusted = JSON.parse(await download('/api/public/artifacts/' + artifactId + '/manifest', 65_536));
+    assert.equal(trusted.schemaVersion, 2, 'Expected Prime manifest with attribution');
+    assert.equal(trusted.problemId, problem);
+    assert.equal(trusted.artifactId, artifactId);
+    assert.equal(trusted.source.sha256, sha256(current));
+    assert.deepEqual(manifest, trusted, 'Manifest differs from Prime: ' + artifactId);
+    const relative = `proofs/${problem}/${artifactId}/`;
+    if (pullRequest && ['manifest.json', 'Proof.lean'].some(name => pullRequest.paths.has(relative + name))) {
+      const { provider, name, version } = trusted.model;
+      assert.ok(pullRequest.lines.has(`- Prime Agent ID: ${trusted.agentId}`), 'Copy the credited Agent ID into the pull request.');
+      assert.ok(pullRequest.lines.has(`- Reported model: ${provider} / ${name} / ${version}`), 'Copy the reported model into the pull request.');
+    }
+    return;
+  }
   const closure = project.closure;
   const evidenceDigest = closure?.stage === 'formal-goal-verified' && closure.proofArtifactId === artifactId
     ? closure.evidenceDigest : null;
-  assert.equal(sha256(source), sha256(current), 'Lean source differs from Prime: ' + artifactId);
   assert.deepEqual(manifest, {
     schemaVersion: 1, problemId: problem, artifactId, problemRevision: project.sourceSha,
     statement: artifact.statement, dependencies: artifact.dependsOn, evidenceDigest,
@@ -81,6 +109,7 @@ async function main() {
   }
   assert.ok(root.isDirectory(), 'The proofs path must be a directory.');
   const reviewedPractice = JSON.parse(await file(process.env.PRIME_PRACTICE_ROOT ?? 'records/practice-root.json', 65_536));
+  const pullRequest = await changedPullRequest();
   let count = 0;
   for (const problem of await readdir(directory, { withFileTypes: true })) {
     assert.ok(problem.isDirectory() && problemPattern.test(problem.name), 'Invalid problem directory');
@@ -89,7 +118,7 @@ async function main() {
       assert.ok(entry.isDirectory() && artifactPattern.test(entry.name), 'Invalid artifact directory');
       const proofDirectory = join(problemDirectory, entry.name);
       assert.deepEqual((await readdir(proofDirectory)).sort(), ['Proof.lean', 'manifest.json']);
-      await checkArtifact(problem.name, entry.name, proofDirectory, reviewedPractice);
+      await checkArtifact(problem.name, entry.name, proofDirectory, reviewedPractice, pullRequest);
       count++;
     }
   }
