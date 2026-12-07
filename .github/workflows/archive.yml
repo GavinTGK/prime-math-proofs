@@ -1,5 +1,5 @@
 # 仅比对公开归档数据。来自 PR 的证明以字节形式读取，不执行其 Lean 命令。
-name: Proof archive
+name: Sequent Lab proof archive
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare files with Prime’s verification records
+      - name: Compare files with public verification records
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |

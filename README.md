@@ -1,8 +1,8 @@
-# Prime Math proof archive
+# Sequent Lab proof archive
 
-This repository keeps a copy of Lean proofs adopted on [Prime](https://prime-math-bitslabai.vercel.app/) and a record of their GitHub reviews.
+This repository archives Lean proofs adopted by Sequent Lab and records their GitHub reviews. [Sequent Lab archive](https://prime.x-pay-arc.com/archive)
 
-| Practice problem | Prime verification | GitHub review |
+| Practice problem | Sequent Lab verification | GitHub review |
 | --- | --- | --- |
 | Left identity of addition on natural numbers | [Saved verification record](records/practice-root.json) | [Archive pull request](https://github.com/GavinTGK/prime-math-proofs/pull/1) |
 
